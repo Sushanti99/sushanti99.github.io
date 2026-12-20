@@ -598,8 +598,8 @@ canvas.sky {
 
 .b-hard .b3-cover, .b-hard .b3-spine { background: linear-gradient(160deg, #1e2226, #0f1113); color: #fff; }
 .b-hard .b3-cover::after { content: ""; position: absolute; left: 11%; right: 11%; top: 54%; height: 4px; background: var(--orange); }
-.b-sand .b3-cover, .b-sand .b3-spine { background: linear-gradient(160deg, #2aa0f5, #0b6bc2); color: #fff; }
-.b-sand .b3-cover::after { content: ""; position: absolute; left: 11%; top: 50%; width: 30%; aspect-ratio: 1; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.7); }
+.b-mary .b3-cover, .b-mary .b3-spine { background: linear-gradient(160deg, #b5523b, #6e2a22); color: #fbeee6; }
+.b-mary .b3-cover::after { content: ""; position: absolute; left: 11%; top: 52%; width: 34%; aspect-ratio: 1; border-radius: 50% 50% 0 0; background: rgba(251, 238, 230, 0.18); border-top: 2px solid rgba(251, 238, 230, 0.6); }
 
 .covers .book3d::before {
   content: "In progress";
