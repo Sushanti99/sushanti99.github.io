@@ -538,6 +538,8 @@ canvas.sky {
   color: var(--mid);
 }
 
+.card-more { display: inline-block; margin-top: 0.35rem; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
 /* ------------------------------------------------------------------ books */
 
 .library {
