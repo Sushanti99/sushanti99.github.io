@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NATS, queue groups and a 14-second surprise &middot; Sushanti</title>
+  <meta name="description" content="Notes from learning NATS and NATS Streaming in Python, with a small latency experiment.">
+  <link rel="icon" href="../assets/img/avatar.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="post.css">
+</head>
+<body>
+  <nav class="top"><a class="home" href="../">Sushanti</a><a href="../#writing">&larr; All writing</a></nav>
+  <article>
+    <p class="meta"><b>2020</b> &middot; January &middot; Messaging</p>
+    <h1>NATS, queue groups and a 14-second surprise</h1>
+
+    <p>NATS is a small, fast publish&ndash;subscribe messaging system: services publish messages to named subjects, and anyone subscribed to a subject gets them. NATS Streaming sits on top and adds what plain NATS leaves out: messages are stored, acknowledged and can be replayed. In January 2020 I learned both through their Python asyncio clients.</p>
+
+    <h2>The building blocks</h2>
+    <ul>
+      <li><b>Publish and subscribe.</b> Subscribe to <code>foo</code>, publish three messages to <code>foo</code>, get three callbacks.</li>
+      <li><b>Request and reply.</b> Send a request on <code>help</code> and wait up to a second for one answer. Responders join a queue group called <code>workers</code>, so only one of them answers.</li>
+      <li><b>Wildcards.</b> <code>*</code> matches one token (<code>foo.*.baz</code>) and <code>&gt;</code> matches the whole tail (<code>foo.&gt;</code> catches <code>foo.bar</code> and <code>foo.bar.baz.22</code>).</li>
+      <li><b>Streaming.</b> Publish with an ack handler, then subscribe with <code>start_at='first'</code> to get every message since the beginning.</li>
+    </ul>
+
+    <h2>The experiment</h2>
+    <p>To see how it behaved under load, I published 1,000 messages to a NATS Streaming subject. Each one carried the time it was sent, and the subscriber wrote down the time it arrived. I ran it two ways.</p>
+    <p><b>With a queue group.</b> Two subscribers joined the same queue group, and NATS split the messages between them: the one I logged got every other message (1001, 1003, 1005&hellip;). Each arrived 52 to 109&nbsp;ms after it was sent, about 86&nbsp;ms in the middle.</p>
+    <p><b>Without a queue group.</b> Every message arrived about 14.3 seconds after it was sent, and that delay barely moved across all 1,000 (14.28 to 14.32&nbsp;s).</p>
+
+    <h2>What the 14 seconds meant</h2>
+    <p>A delay that steady isn&rsquo;t a slow network. The subscriber in that run asked for every message from the start (<code>start_at='first'</code>), and it most likely connected after the publisher had already finished. The messages waited in the streaming store and were replayed the moment it joined, so the 14 seconds was mostly the gap between starting the two scripts. Plain NATS would have dropped those messages, since nobody was listening. Streaming kept every one, which is the whole point of it.</p>
+    <p>The lesson I took away was less about NATS than about measuring: check what your clock is actually timing before you believe the number.</p>
+  </article>
+</body>
+</html>

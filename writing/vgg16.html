@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VGG16, and asking a model where it was looking &middot; Sushanti</title>
+  <meta name="description" content="Classifying images with a pretrained VGG16 and using Grad-CAM to see which pixels drove the prediction.">
+  <link rel="icon" href="../assets/img/avatar.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="post.css">
+</head>
+<body>
+  <nav class="top"><a class="home" href="../">Sushanti</a><a href="../#writing">&larr; All writing</a></nav>
+  <article>
+    <p class="meta"><b>2019</b> &middot; May &middot; Computer vision</p>
+    <h1>VGG16, and asking a model where it was looking</h1>
+
+    <p>In 2019 the quickest way into deep learning was to borrow a model someone else had already trained. VGG16 is a 16-layer convolutional network from Oxford&rsquo;s Visual Geometry Group, trained on the 1,000 classes of ImageNet. Keras ships it with those weights, so a working image classifier takes a few lines.</p>
+
+    <h2>Predicting</h2>
+    <p>Resize the photo to 224&times;224, run <code>preprocess_input</code> (which shifts each colour channel the way the network saw ImageNet during training), call <code>predict</code>, and <code>decode_predictions</code> turns the 1,000 scores into the top three labels.</p>
+
+    <h2>Asking why</h2>
+    <p>The part I actually cared about was why the model said what it said. Grad-CAM answers that with one backward pass:</p>
+    <ol>
+      <li>Take the score for one class and compute its gradient with respect to the last convolutional layer, <code>block5_conv3</code>. That layer is 512 feature maps, each 14&times;14.</li>
+      <li>Average each map&rsquo;s gradient. That number says how much the map matters for this class.</li>
+      <li>Weight every map by its number, average them into one 14&times;14 grid, drop the negatives and scale it to 0&ndash;1.</li>
+      <li>Stretch the grid to the size of the photo, colour it, and lay it over the original.</li>
+    </ol>
+<pre><code>grads = K.gradients(class_score, last_conv_layer.output)[0]
+pooled_grads = K.mean(grads, axis=(0, 1, 2))
+for i in range(512):
+    conv_output[:, :, i] *= pooled_grads[i]
+heatmap = np.maximum(np.mean(conv_output, axis=-1), 0)
+heatmap /= np.max(heatmap)</code></pre>
+
+    <figure>
+      <div class="pair">
+        <img src="../assets/img/writing/vgg16-cars.jpg" alt="A highway with several cars" width="300" height="168">
+        <img src="../assets/img/writing/vgg16-heatmap.jpg" alt="The same highway with a Grad-CAM heatmap over part of the road" width="300" height="168">
+      </div>
+      <figcaption>The input, and the same image with the Grad-CAM heatmap laid over it.</figcaption>
+    </figure>
+
+    <h2>Looking back</h2>
+    <p>The script computes the top prediction and then explains a hard-coded class index instead, so the heatmap answers a slightly different question than the label. It also uses the TensorFlow&nbsp;1 <code>K.gradients</code> style. Today I&rsquo;d explain the argmax and use <code>tf.GradientTape</code>. The idea still holds up: a coarse map is often enough to catch a model looking at the wrong thing.</p>
+
+    <a class="repo" href="https://github.com/Sushanti99/VGG16" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2 0 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2 0-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg> Code on GitHub</a>
+  </article>
+</body>
+</html>

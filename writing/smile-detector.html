@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Counting smiles with 68 points on a face &middot; Sushanti</title>
+  <meta name="description" content="A webcam smile counter built on dlib's 68 facial landmarks.">
+  <link rel="icon" href="../assets/img/avatar.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="post.css">
+</head>
+<body>
+  <nav class="top"><a class="home" href="../">Sushanti</a><a href="../#writing">&larr; All writing</a></nav>
+  <article>
+    <p class="meta"><b>2019</b> &middot; May &middot; Computer vision</p>
+    <h1>Counting smiles with 68 points on a face</h1>
+
+    <p>This one counts how many times you smile at your webcam. A little creepy, I know. It doesn&rsquo;t train anything. It&rsquo;s geometry on top of two pretrained pieces of dlib.</p>
+
+    <h2>Finding the face, then the points</h2>
+    <p>Every frame from the webcam is turned grey and handed to dlib&rsquo;s frontal face detector, which returns a box around each face. dlib&rsquo;s shape predictor then places 68 landmarks inside that box: the jaw line, eyebrows, nose, eyes and lips, always in the same order.</p>
+
+    <figure>
+      <img src="../assets/img/writing/smile-landmarks.png" alt="A webcam frame with 68 numbered landmark points drawn on a face" width="536" height="428">
+      <figcaption>The 68 landmarks, numbered on a live frame.</figcaption>
+    </figure>
+
+    <h2>What counts as a smile</h2>
+    <p>Points 49 and 55 are the two corners of the mouth. The distance between them is the width of the mouth, and a smile mostly makes that width jump. So the script keeps a running baseline of your resting mouth width:</p>
+    <ul>
+      <li>Small changes (under 6&nbsp;px) are blended into the baseline, so it drifts with you.</li>
+      <li>A big jump (over 15&nbsp;px) resets the baseline to the new width.</li>
+      <li>A smile is counted when the width moves more than 10&nbsp;px away from the baseline and the mouth is wider than 60&nbsp;px.</li>
+    </ul>
+<pre><code>dist_smile = ((x49 - x55)**2 + (y49 - y55)**2) ** 0.5
+diff_smile = abs(dist_smile - dist_smilo)
+if count == 1 or diff_smile > 15:
+    dist_smilo = dist_smile
+if diff_smile < 6:
+    dist_smilo = (dist_smilo + dist_smile) // 2
+if diff_smile > 10 and dist_smile > 60 and dist_smilo > 55:
+    smile = True</code></pre>
+
+    <figure>
+      <img src="../assets/img/writing/smile-count.png" alt="A terminal printing Smile 1 to Smile 32 next to a webcam frame of a smiling face with landmarks" width="616" height="436">
+      <figcaption>The counter going up while I smile.</figcaption>
+    </figure>
+
+    <p>A second script uses the same landmarks to box each cheek, the area between the nose and the jaw line, as a start on reading more of the face than the mouth.</p>
+
+    <figure>
+      <img src="../assets/img/writing/smile-cheeks.png" alt="A webcam frame with a box around the face and two small boxes on the cheeks" width="345" height="269">
+      <figcaption>Cheek regions cut out from the landmarks.</figcaption>
+    </figure>
+
+    <h2>Looking back</h2>
+    <p>The thresholds are in pixels, so it only works at about the distance I sat from the camera. Dividing the mouth width by the width of the face would fix that. If you want to run it, install dlib through conda: <code>conda install -c conda-forge dlib</code>.</p>
+
+    <a class="repo" href="https://github.com/Sushanti99/SmileDetector" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2 0 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2 0-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg> Code on GitHub</a>
+  </article>
+</body>
+</html>

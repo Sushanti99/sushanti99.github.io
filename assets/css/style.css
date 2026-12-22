@@ -686,6 +686,44 @@ canvas.sky {
 .b-title { font-weight: 600; font-size: 0.93rem; line-height: 1.25; }
 .b-author { font-size: 0.8rem; color: var(--mid); }
 
+/* ------------------------------------------------------------------ writing */
+
+.writing {
+  max-width: 50rem;
+  margin: 0 auto;
+}
+.writing .screen { max-height: 88cqh; }
+
+.years { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.15rem; }
+.years > li {
+  display: grid;
+  grid-template-columns: 4.2rem minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: start;
+}
+.year {
+  margin: 0;
+  padding: 0.22rem 0;
+  border-radius: 4px;
+  background: var(--metal-b);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-align: center;
+  box-shadow: 0 2px 0 #000;
+}
+.years > li:nth-child(odd) .year { box-shadow: 0 2px 0 #000, inset 0 -2px 0 var(--blue); }
+.years > li:nth-child(even) .year { box-shadow: 0 2px 0 #000, inset 0 -2px 0 var(--orange); }
+
+.pieces { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+.pieces li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.6rem; padding: 0.22rem 0; border-bottom: 1px solid var(--rule); }
+.pieces li:last-child { border-bottom: 0; }
+.pieces a { font-weight: 600; font-size: 0.98rem; line-height: 1.35; text-decoration: none; transition: color 0.2s ease; }
+.pieces a:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.via { font-family: var(--mono); font-size: 0.7rem; color: var(--soft); }
+
 /* ------------------------------------------------------------------ portals */
 
 .portal {
@@ -993,13 +1031,15 @@ canvas.sky {
   }
   .back-content .room-content { max-height: none; pointer-events: auto; }
 
-  .lobby, .about, .projects, .library {
+  .lobby, .about, .projects, .library, .writing {
     grid-template-columns: 1fr;
     height: auto;
     max-height: none;
     gap: 1rem;
   }
-  .about .screen, .library .screen { max-height: none; }
+  .about .screen, .library .screen, .writing .screen { max-height: none; }
+  .years > li { grid-template-columns: 1fr; gap: 0.4rem; }
+  .year { justify-self: start; padding: 0.2rem 0.6rem; }
   .lobby { justify-items: center; }
   .portrait { width: 9.5rem; }
   .lobby h1 { font-size: 3rem; }

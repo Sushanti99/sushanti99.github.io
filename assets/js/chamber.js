@@ -26,9 +26,11 @@
     lobby:    { num: '00', name: 'Lobby',    prev: null,       next: 'about',    seed: 4,  picto: 'person' },
     about:    { num: '01', name: 'About',    prev: 'lobby',    next: 'projects', seed: 9,  picto: 'stairs' },
     projects: { num: '02', name: 'Projects', prev: 'about',    next: 'books',    seed: 15, picto: 'cube' },
-    books:    { num: '03', name: 'Books',    prev: 'projects', next: 'lobby',    seed: 22, picto: 'book' }
+    books:    { num: '03', name: 'Books',    prev: 'projects', next: 'writing',  seed: 22, picto: 'book' },
+    writing:  { num: '04', name: 'Writing',  prev: 'books',    next: 'lobby',    seed: 31, picto: 'pen' }
   };
-  var ORDER = ['lobby', 'about', 'projects', 'books'];
+  var ORDER = ['lobby', 'about', 'projects', 'books', 'writing'];
+  var LAST = ORDER.length - 1;
   // You go in through blue and come out of orange, so the orange portal behind you leads back.
   function exits(key) {
     var R = ROOMS[key], list = [];
@@ -52,8 +54,12 @@
       'Flip a card to see how it works. The cards are rated for up to one million flips.'
     ],
     books: [
-      'Chamber three, the final chamber: the library. Two books in progress. Please do not reveal the endings.',
+      'Chamber three: the library. Two books in progress. Please do not reveal the endings.',
       'Greenlights has been moved to the finished shelf. Congratulations have been logged.'
+    ],
+    writing: [
+      'Chamber four, the final chamber: the archive. Some of these entries date back to 2019. Please handle them gently.',
+      'You have returned to the archive. The 2019 entries have not been updated. They are historical documents.'
     ]
   };
   var SAY = {
@@ -88,7 +94,8 @@
     person: '<path d="M12 2.4a2.7 2.7 0 1 1 0 5.4 2.7 2.7 0 0 1 0-5.4zM8.3 9h7.4l-.9 6.6h-1.7l-.6 6h-1l-.6-6H9.2z"/>',
     stairs: '<path d="M3 21v-4.2h4.5v-4.2H12V8.4h4.5V4.2H21V21z"/>',
     cube: '<path d="M12 2.2 20.6 7 12 11.8 3.4 7z" opacity=".55"/><path d="M3 8.3l8.3 4.7v8.8L3 17.1z"/><path d="M21 8.3 12.7 13v8.8l8.3-4.7z" opacity=".8"/>',
-    book: '<path d="M2.5 5.2c3.3-1.3 6.4-1 9 1v14c-2.6-2-5.7-2.3-9-1zM21.5 5.2c-3.3-1.3-6.4-1-9 1v14c2.6-2 5.7-2.3 9-1z"/>'
+    book: '<path d="M2.5 5.2c3.3-1.3 6.4-1 9 1v14c-2.6-2-5.7-2.3-9-1zM21.5 5.2c-3.3-1.3-6.4-1-9 1v14c2.6-2 5.7-2.3 9-1z"/>',
+    pen: '<path d="M16.6 2.8 21.2 7.4 9 19.6 3 21l1.4-6z"/><path d="M3 21.6h18v-1.8H3z" opacity=".55"/>'
   };
 
   /* ------------------------------------------------------------------ helpers */
@@ -323,11 +330,11 @@
   function chamberSign(key) {
     var R = ROOMS[key];
     var icons = ORDER.map(function (k) { return icon(ROOMS[k].picto, k === key ? 'on' : ''); }).join('');
-    return '<div class="cs-top"><span class="cs-num">' + R.num + '</span><span class="cs-of">/03</span></div>' +
-      '<div class="cs-bar"><i style="width:' + (parseInt(R.num, 10) / 3 * 100) + '%"></i></div>' +
+    return '<div class="cs-top"><span class="cs-num">' + R.num + '</span><span class="cs-of">/0' + LAST + '</span></div>' +
+      '<div class="cs-bar"><i style="width:' + (parseInt(R.num, 10) / LAST * 100) + '%"></i></div>' +
       '<div class="cs-name">' + R.name + '</div>' +
       '<div class="cs-icons">' + icons + '</div>' +
-      '<div class="cs-foot">' + ORDER.indexOf(key) + ' of 3 chambers cleared</div>';
+      '<div class="cs-foot">' + ORDER.indexOf(key) + ' of ' + LAST + ' chambers cleared</div>';
   }
 
   function navPortal(face, ex, x, y, w, h) {
