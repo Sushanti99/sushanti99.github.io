@@ -986,8 +986,12 @@ canvas.sky {
     display: block;
     padding: 3.8rem 0.9rem 4.5rem;
     container-type: normal;
+    /* the scroller must receive touches, or swipes on empty space hit the wall and nothing scrolls */
+    pointer-events: auto;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
   }
-  .back-content .room-content { max-height: none; }
+  .back-content .room-content { max-height: none; pointer-events: auto; }
 
   .lobby, .about, .projects, .library {
     grid-template-columns: 1fr;
